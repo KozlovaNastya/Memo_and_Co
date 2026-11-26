@@ -1,6 +1,8 @@
-using System.Collections.Generic;
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+
 namespace MemoAndCo.Memo
 {
     public class MemoGameController : MonoBehaviour
@@ -9,92 +11,80 @@ namespace MemoAndCo.Memo
         [SerializeField] private int rows = 4;
         [SerializeField] private int columns = 4;
 
-        [SerializeField] private int playerCount = 1;
-        private static readonly Color[] playerColors = new Color[]
-        {
-            Color.red,
-            Color.green,
-            Color.blue
-        };
+        public event Action<int, int> OnScoreChanged;
+        public event Action OnGameWon;
 
-        private ScoreTracker scoreTracker = new ScoreTracker();
-        private TurnManager turnManager;
+        private List<Card> allCards;
+        private Card firstSelectedCard;
+        private Card secondSelectedCard;
+        private bool isChecking;
 
-        private List<Card> cards = new List<Card>();
-        private Card firstSelected;
-        private Card secondSelected;
-        private int pairsFound;
-        private int totalPairs;
+        private int pairsFound = 0;
+        private int totalPairs = 0;
+
         private void Start()
         {
-            cards = boardGenerator.GenerateBoard(rows, columns);
-            totalPairs = cards.Count / 2;
+            StartGame();
+        }
+
+        public void StartGame()
+        {
+            allCards = boardGenerator.GenerateBoard(rows, columns);
+            totalPairs = allCards.Count / 2;
             pairsFound = 0;
-            foreach (Card card in cards) 
+
+            foreach (var card in allCards)
             {
-                card.OnCardClicked += OnCardClicked;
+                card.OnCardClicked += HandleCardClicked;
             }
-            for (int i = 0; i < playerCount; i++) 
-            {
-                Player player = new Player($"Player{i}", i, playerColors[i]);
-                scoreTracker.AddPlayer(player);
-            }
-            turnManager = new TurnManager(scoreTracker.Players);
+
+            OnScoreChanged?.Invoke(pairsFound, totalPairs);
         }
-        private void OnDestroy()
+
+        private void HandleCardClicked(Card clickedCard)
         {
-            foreach (Card card in cards)
+            if (isChecking || clickedCard == firstSelectedCard) return;
+
+            clickedCard.FlipUp();
+
+            if (firstSelectedCard == null)
             {
-                card.OnCardClicked -= OnCardClicked;
-            }
-        }
-        private void OnCardClicked(Card card)
-        {
-            if(firstSelected  == null)
-            {
-                firstSelected = card;
-                card.FlipUp();
-                return;
-            }
-            if (secondSelected == null) 
-            { 
-                secondSelected = card;
-                card.FlipUp();
-                CheckMatch();
-            }
-        }
-        private void CheckMatch()
-        {
-            if (firstSelected.PairId == secondSelected.PairId)
-            {
-                firstSelected.Lock();
-                secondSelected.Lock();
-                pairsFound++;
-                scoreTracker.AddPointToPlayer(turnManager.CurrentPlayer);
-                Debug.Log($"Pair found by {turnManager.CurrentPlayer.Name}");
-                if (pairsFound == totalPairs) 
-                {
-                    Debug.Log("Victory");
-                    Player winner = scoreTracker.GetWinner(turnManager.CurrentPlayer);
-                    Debug.Log($"Winner {winner.Name}, score {winner.Score}");
-                }
-                firstSelected = null;
-                secondSelected = null;
+                firstSelectedCard = clickedCard;
             }
             else
             {
-                StartCoroutine(FlipBackAfterDelay(1f));
+                secondSelectedCard = clickedCard;
+                StartCoroutine(CheckMatchRoutine());
             }
         }
-        private IEnumerator FlipBackAfterDelay(float delay)
-        {
-            yield return new WaitForSeconds(delay);
 
-            firstSelected.FlipDown();
-            secondSelected.FlipDown();
-            firstSelected = null;
-            secondSelected = null;
-            turnManager.NextTurn();
+        private IEnumerator CheckMatchRoutine()
+        {
+            isChecking = true;
+            yield return new WaitForSeconds(0.5f);
+
+            if (firstSelectedCard.PairId == secondSelectedCard.PairId)
+            {
+                firstSelectedCard.Lock();
+                secondSelectedCard.Lock();
+                pairsFound++;
+
+                OnScoreChanged?.Invoke(pairsFound, totalPairs);
+
+                if (pairsFound >= totalPairs)
+                {
+                    OnGameWon?.Invoke();
+                }
+            }
+            else
+            {
+                firstSelectedCard.FlipDown();
+                secondSelectedCard.FlipDown();
+            }
+
+            firstSelectedCard = null;
+            secondSelectedCard = null;
+            isChecking = false;
         }
     }
 }
