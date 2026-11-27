@@ -1,3 +1,4 @@
+using MemoAndCo.Data;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -8,8 +9,7 @@ namespace MemoAndCo.Memo
     public class MemoGameController : MonoBehaviour
     {
         [SerializeField] private BoardGenerator boardGenerator;
-        [SerializeField] private int rows = 4;
-        [SerializeField] private int columns = 4;
+        [SerializeField] private GameConfig gameConfig;
 
         public event Action<int, int> OnScoreChanged;
         public event Action OnGameWon;
@@ -29,6 +29,8 @@ namespace MemoAndCo.Memo
 
         public void StartGame()
         {
+            int rows = gameConfig.rows;
+            int columns = gameConfig.columns;
             allCards = boardGenerator.GenerateBoard(rows, columns);
             totalPairs = allCards.Count / 2;
             pairsFound = 0;
