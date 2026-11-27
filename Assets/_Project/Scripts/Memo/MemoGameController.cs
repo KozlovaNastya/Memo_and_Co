@@ -1,8 +1,8 @@
-using MemoAndCo.Data;
 using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using MemoAndCo.Data;
 
 namespace MemoAndCo.Memo
 {
@@ -14,33 +14,56 @@ namespace MemoAndCo.Memo
         public event Action<int, int> OnScoreChanged;
         public event Action OnGameWon;
 
+        public event Action<Player> OnTurnChanged;
+        public event Action<Player> OnPlayerScored;
+
+        private ScoreTracker scoreTracker;
+        private TurnManager turnManager;
         private List<Card> allCards;
+
         private Card firstSelectedCard;
         private Card secondSelectedCard;
         private bool isChecking;
-
-        private int pairsFound = 0;
+        private int pairsFoundTotal = 0;
         private int totalPairs = 0;
 
         private void Start()
         {
-            StartGame();
-        }
+            SetupPlayersAndTrackers();
 
-        public void StartGame()
-        {
-            int rows = gameConfig.rows;
-            int columns = gameConfig.columns;
-            allCards = boardGenerator.GenerateBoard(rows, columns);
+            allCards = boardGenerator.GenerateBoard(gameConfig.rows, gameConfig.columns);
             totalPairs = allCards.Count / 2;
-            pairsFound = 0;
+            pairsFoundTotal = 0;
 
             foreach (var card in allCards)
             {
                 card.OnCardClicked += HandleCardClicked;
             }
 
-            OnScoreChanged?.Invoke(pairsFound, totalPairs);
+            OnScoreChanged?.Invoke(pairsFoundTotal, totalPairs);
+            OnTurnChanged?.Invoke(turnManager.CurrentPlayer);
+        }
+
+        private void SetupPlayersAndTrackers()
+        {
+            var playersList = new List<Player>();
+            Color[] colors = { new Color(0.8f, 0.3f, 0.3f), new Color(0.3f, 0.5f, 0.8f), new Color(0.3f, 0.8f, 0.3f) };
+
+            for (int i = 0; i < gameConfig.playerCount; i++)
+            {
+                playersList.Add(new Player($"Player {i + 1}", i, colors[i % colors.Length]));
+            }
+
+            scoreTracker = new ScoreTracker();
+            foreach (var p in playersList)
+            {
+                scoreTracker.AddPlayer(p);
+            }
+
+            turnManager = new TurnManager(playersList);
+
+            turnManager.OnTurnChanged += (player) => OnTurnChanged?.Invoke(player);
+            scoreTracker.OnPlayerScored += (player) => OnPlayerScored?.Invoke(player);
         }
 
         private void HandleCardClicked(Card clickedCard)
@@ -69,11 +92,13 @@ namespace MemoAndCo.Memo
             {
                 firstSelectedCard.Lock();
                 secondSelectedCard.Lock();
-                pairsFound++;
+                pairsFoundTotal++;
 
-                OnScoreChanged?.Invoke(pairsFound, totalPairs);
+                scoreTracker.AddPointToPlayer(turnManager.CurrentPlayer);
 
-                if (pairsFound >= totalPairs)
+                OnScoreChanged?.Invoke(pairsFoundTotal, totalPairs);
+
+                if (pairsFoundTotal >= totalPairs)
                 {
                     OnGameWon?.Invoke();
                 }
@@ -82,11 +107,13 @@ namespace MemoAndCo.Memo
             {
                 firstSelectedCard.FlipDown();
                 secondSelectedCard.FlipDown();
+                turnManager.NextTurn();
             }
 
             firstSelectedCard = null;
             secondSelectedCard = null;
             isChecking = false;
         }
+        public IReadOnlyList<Player> GetAllPlayers() => scoreTracker.Players;
     }
 }

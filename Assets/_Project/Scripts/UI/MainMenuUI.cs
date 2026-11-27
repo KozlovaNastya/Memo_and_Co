@@ -35,7 +35,7 @@ namespace MemoAndCo.UI
             if (startGameButton2 != null) startGameButton2.onClick.AddListener(OnStartClicked);
 
             if (toggle4x4 != null) toggle4x4.onValueChanged.AddListener(isOn => { if (isOn) SetBoardSize(4, 4); });
-            if (toggle6x4 != null) toggle6x4.onValueChanged.AddListener(isOn => { if (isOn) SetBoardSize(6, 4); });
+            if (toggle6x4 != null) toggle6x4.onValueChanged.AddListener(isOn => { if (isOn) SetBoardSize(4, 6); });
             if (toggle6x6 != null) toggle6x6.onValueChanged.AddListener(isOn => { if (isOn) SetBoardSize(6, 6); });
 
             if (togglePlayer1 != null) togglePlayer1.onValueChanged.AddListener(isOn => { if (isOn) SetPlayerCount(1); });

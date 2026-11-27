@@ -3,18 +3,26 @@ using UnityEngine;
 using UnityEngine.UI;
 using MemoAndCo.Memo;
 using MemoAndCo.Core;
+using System.Collections.Generic;
 
 namespace MemoAndCo.UI
 {
     public class GameplayHUD : MonoBehaviour
     {
-        [Header("HUD Elements")]
-        [SerializeField] private TMP_Text scoreText;
+        [Header("Global HUD")]
+        [SerializeField] private TMP_Text totalPairsText;
+        [SerializeField] private Image backgroundImage;
+
+        [Header("Players UI Elements")]
+        [SerializeField] private TMP_Text[] playerTexts = new TMP_Text[3];
+
+        [Header("Colors")]
+        [SerializeField] private Color activePlayerTextColor = Color.black;
+        [SerializeField] private Color inactivePlayerTextColor = new Color(0.5f, 0.5f, 0.5f); // Серый
 
         [Header("Win Panel")]
         [SerializeField] private GameObject winPanel;
         [SerializeField] private TMP_Text winText;
-        [SerializeField] private Button returnButton;
 
         [Header("References")]
         [SerializeField] private MemoGameController gameController;
@@ -23,39 +31,66 @@ namespace MemoAndCo.UI
         {
             if (winPanel != null) winPanel.SetActive(false);
 
-            if (gameController == null)
-            {
-                Debug.LogError("GameController не привязан в инспекторе!");
-                return;
-            }
-
-            gameController.OnScoreChanged += UpdateScore;
+            gameController.OnScoreChanged += UpdateScoreText;
             gameController.OnGameWon += ShowWinScreen;
+            gameController.OnTurnChanged += UpdateTurnHighlight;
 
-            if (returnButton != null)
-            {
-                returnButton.onClick.AddListener(OnReturnToMenuClicked);
-            }
+            InitializePlayersUI();
         }
 
         private void OnDestroy()
         {
             if (gameController != null)
             {
-                gameController.OnScoreChanged -= UpdateScore;
+                gameController.OnScoreChanged -= UpdateScoreText;
                 gameController.OnGameWon -= ShowWinScreen;
-            }
-
-            if (returnButton != null)
-            {
-                returnButton.onClick.RemoveListener(OnReturnToMenuClicked);
+                gameController.OnTurnChanged -= UpdateTurnHighlight;
             }
         }
 
-        private void UpdateScore(int found, int total)
+        private void InitializePlayersUI()
         {
-            if (scoreText != null)
-                scoreText.text = $"Пары: {found} / {total}";
+            var players = gameController.GetAllPlayers();
+
+            for (int i = 0; i < playerTexts.Length; i++)
+            {
+                if (i < players.Count)
+                {
+                    playerTexts[i].gameObject.SetActive(true);
+                    playerTexts[i].text = $"{players[i].Name}: 0";
+                    playerTexts[i].color = inactivePlayerTextColor;
+                }
+                else
+                {
+                    playerTexts[i].gameObject.SetActive(false);
+                }
+            }
+        }
+
+        private void UpdateScoreText(int found, int total)
+        {
+            if (totalPairsText != null)
+                totalPairsText.text = $"Пары: {found} / {total}";
+        }
+
+        private void UpdateTurnHighlight(Player activePlayer)
+        {
+            var players = gameController.GetAllPlayers();
+
+            for (int i = 0; i < players.Count; i++)
+            {
+                if (playerTexts[i] != null)
+                {
+                    playerTexts[i].text = $"{players[i].Name}: {players[i].Score}";
+
+                    playerTexts[i].color = (i == activePlayer.Index) ? activePlayerTextColor : inactivePlayerTextColor;
+                }
+            }
+
+            if (backgroundImage != null)
+            {
+                backgroundImage.color = activePlayer.Color;
+            }
         }
 
         private void ShowWinScreen()
@@ -63,14 +98,9 @@ namespace MemoAndCo.UI
             if (winPanel != null)
             {
                 winPanel.SetActive(true);
-                winText.text = "Победа!";
+                winText.text = "Игра окончена!";
+                // TODO: Здесь потом можно вывести реального победителя
             }
-        }
-
-        private void OnReturnToMenuClicked()
-        {
-            if (SceneLoader.Instance != null)
-                SceneLoader.Instance.LoadMainMenu();
         }
     }
 }
