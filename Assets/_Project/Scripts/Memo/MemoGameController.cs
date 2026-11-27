@@ -12,8 +12,7 @@ namespace MemoAndCo.Memo
         [SerializeField] private GameConfig gameConfig;
 
         public event Action<int, int> OnScoreChanged;
-        public event Action OnGameWon;
-
+        public event Action<Player> OnGameWon;
         public event Action<Player> OnTurnChanged;
         public event Action<Player> OnPlayerScored;
 
@@ -32,6 +31,9 @@ namespace MemoAndCo.Memo
             SetupPlayersAndTrackers();
 
             allCards = boardGenerator.GenerateBoard(gameConfig.rows, gameConfig.columns);
+
+            if (allCards == null) return;
+
             totalPairs = allCards.Count / 2;
             pairsFoundTotal = 0;
 
@@ -41,6 +43,7 @@ namespace MemoAndCo.Memo
             }
 
             OnScoreChanged?.Invoke(pairsFoundTotal, totalPairs);
+
             OnTurnChanged?.Invoke(turnManager.CurrentPlayer);
         }
 
@@ -61,7 +64,6 @@ namespace MemoAndCo.Memo
             }
 
             turnManager = new TurnManager(playersList);
-
             turnManager.OnTurnChanged += (player) => OnTurnChanged?.Invoke(player);
             scoreTracker.OnPlayerScored += (player) => OnPlayerScored?.Invoke(player);
         }
@@ -95,12 +97,16 @@ namespace MemoAndCo.Memo
                 pairsFoundTotal++;
 
                 scoreTracker.AddPointToPlayer(turnManager.CurrentPlayer);
-
                 OnScoreChanged?.Invoke(pairsFoundTotal, totalPairs);
 
                 if (pairsFoundTotal >= totalPairs)
                 {
-                    OnGameWon?.Invoke();
+                    Player winner = GetWinner();
+                    OnGameWon?.Invoke(winner);
+                }
+                else
+                {
+                    OnTurnChanged?.Invoke(turnManager.CurrentPlayer);
                 }
             }
             else
@@ -114,6 +120,33 @@ namespace MemoAndCo.Memo
             secondSelectedCard = null;
             isChecking = false;
         }
-        public IReadOnlyList<Player> GetAllPlayers() => scoreTracker.Players;
+
+        public IReadOnlyList<Player> GetAllPlayers()
+        {
+            if (scoreTracker == null) return new List<Player>();
+            return scoreTracker.Players;
+        }
+
+        private Player GetWinner()
+        {
+            var players = scoreTracker.Players;
+            int maxScore = 0;
+            Player winner = null;
+
+            foreach (var p in players)
+            {
+                if (p.Score > maxScore)
+                {
+                    maxScore = p.Score;
+                    winner = p;
+                }
+            }
+            int winnersCount = 0;
+            foreach (var p in players)
+            {
+                if (p.Score == maxScore) winnersCount++;
+            }
+            return (winnersCount == 1) ? winner : null;
+        }
     }
 }

@@ -18,7 +18,7 @@ namespace MemoAndCo.UI
 
         [Header("Colors")]
         [SerializeField] private Color activePlayerTextColor = Color.black;
-        [SerializeField] private Color inactivePlayerTextColor = new Color(0.5f, 0.5f, 0.5f); // Серый
+        [SerializeField] private Color inactivePlayerTextColor = new Color(0.5f, 0.5f, 0.5f);
 
         [Header("Win Panel")]
         [SerializeField] private GameObject winPanel;
@@ -31,6 +31,11 @@ namespace MemoAndCo.UI
         {
             if (winPanel != null) winPanel.SetActive(false);
 
+            if (gameController == null)
+            {
+                Debug.LogError("GameController не привязан в HUD!");
+                return;
+            }
             gameController.OnScoreChanged += UpdateScoreText;
             gameController.OnGameWon += ShowWinScreen;
             gameController.OnTurnChanged += UpdateTurnHighlight;
@@ -54,6 +59,8 @@ namespace MemoAndCo.UI
 
             for (int i = 0; i < playerTexts.Length; i++)
             {
+                if (playerTexts[i] == null) continue;
+
                 if (i < players.Count)
                 {
                     playerTexts[i].gameObject.SetActive(true);
@@ -79,10 +86,9 @@ namespace MemoAndCo.UI
 
             for (int i = 0; i < players.Count; i++)
             {
-                if (playerTexts[i] != null)
+                if (i < playerTexts.Length && playerTexts[i] != null)
                 {
                     playerTexts[i].text = $"{players[i].Name}: {players[i].Score}";
-
                     playerTexts[i].color = (i == activePlayer.Index) ? activePlayerTextColor : inactivePlayerTextColor;
                 }
             }
@@ -93,13 +99,22 @@ namespace MemoAndCo.UI
             }
         }
 
-        private void ShowWinScreen()
+        private void ShowWinScreen(Player winner)
         {
             if (winPanel != null)
             {
                 winPanel.SetActive(true);
-                winText.text = "Игра окончена!";
-                // TODO: Здесь потом можно вывести реального победителя
+
+                if (winner != null)
+                {
+                    winText.text = $"Победил {winner.Name}!\nСчет: {winner.Score} пар!";
+                    winText.color = winner.Color;
+                }
+                else
+                {
+                    winText.text = "Ничья!";
+                    winText.color = Color.black;
+                }
             }
         }
     }

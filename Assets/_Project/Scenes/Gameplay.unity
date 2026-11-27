@@ -1213,6 +1213,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MemoAndCo.Memo.BoardGenerator
   cardPrefab: {fileID: 9202594246898770834, guid: 9088029058cede545ba56f796abdab16, type: 3}
   boardParent: {fileID: 1692116563}
+  boardUI: {fileID: 1692116567}
 --- !u!4 &1529491277
 Transform:
   m_ObjectHideFlags: 0
@@ -1377,6 +1378,7 @@ GameObject:
   - component: {fileID: 1692116565}
   - component: {fileID: 1692116564}
   - component: {fileID: 1692116566}
+  - component: {fileID: 1692116567}
   m_Layer: 5
   m_Name: Board
   m_TagString: Untagged
@@ -1463,8 +1465,20 @@ MonoBehaviour:
   m_StartAxis: 0
   m_CellSize: {x: 200, y: 200}
   m_Spacing: {x: 10, y: 10}
-  m_Constraint: 0
+  m_Constraint: 1
   m_ConstraintCount: 4
+--- !u!114 &1692116567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1692116562}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c109cff02b81724eb66e7d029718913, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MemoAndCo.UI.BoardUI
 --- !u!1 &1835404006
 GameObject:
   m_ObjectHideFlags: 0
