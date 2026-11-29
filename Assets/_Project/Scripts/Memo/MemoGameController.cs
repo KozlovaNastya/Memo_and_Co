@@ -31,7 +31,6 @@ namespace MemoAndCo.Memo
             totalPairs = allCards.Count / 2;
             pairsFoundTotal = 0;
 
-            // явный сигнал старта Ч HUD/FX/EndGame подпишутс€ и получат список игроков
             Events.TriggerGameStarted(scoreTracker.Players);
             Events.TriggerScoreChanged(pairsFoundTotal, totalPairs);
             Events.TriggerTurnChanged(turnManager.CurrentPlayer);
@@ -65,7 +64,6 @@ namespace MemoAndCo.Memo
 
             turnManager = new TurnManager(playersList);
 
-            // ѕробрасываем локальные событи€ трекеров в общую шину
             turnManager.OnTurnChanged += Events.TriggerTurnChanged;
             scoreTracker.OnPlayerScored += Events.TriggerPlayerScored;
         }
@@ -88,6 +86,7 @@ namespace MemoAndCo.Memo
         private IEnumerator CheckMatchRoutine()
         {
             isChecking = true;
+            Events.SetInputLocked(true);
             yield return new WaitForSeconds(0.5f);
 
             if (firstSelectedCard.PairId == secondSelectedCard.PairId)
@@ -117,6 +116,7 @@ namespace MemoAndCo.Memo
             firstSelectedCard = null;
             secondSelectedCard = null;
             isChecking = false;
+            Events.SetInputLocked(false);
         }
 
         public IReadOnlyList<Player> GetAllPlayers()

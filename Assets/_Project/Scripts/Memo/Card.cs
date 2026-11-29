@@ -56,6 +56,7 @@ namespace MemoAndCo.Memo
         public void OnPointerClick(PointerEventData eventData)
         {
             if (State != CardState.FaceDown) return;
+            if (Events.IsInputLocked) return;
             FlipUp();
             Events.TriggerCardFlipped(this);
         }

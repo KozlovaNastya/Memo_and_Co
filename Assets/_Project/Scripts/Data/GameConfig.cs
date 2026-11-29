@@ -12,5 +12,11 @@ namespace MemoAndCo.Data
         [Header("Players")]
         [Range(1, 3)]
         public int playerCount = 1;
+        public void ResetToDefaults()
+        {
+            rows = 4;
+            columns = 4;
+            playerCount = 1;
+        }
     }
 }

@@ -47,6 +47,16 @@ namespace MemoAndCo.Utils
         public static void TriggerMatchFailed(Card first, Card second)
             => OnMatchFailed?.Invoke(first, second);
 
+        public static event Action<bool> OnInputLockChanged;
+        public static void TriggerInputLockChanged(bool locked) => OnInputLockChanged?.Invoke(locked);
+
+        public static bool IsInputLocked { get; private set; }
+        public static void SetInputLocked(bool locked)
+        {
+            IsInputLocked = locked;
+            OnInputLockChanged?.Invoke(locked);
+        }
+
         // ===================== яв╗р х ундш =====================
 
         public static event Action<int, int> OnScoreChanged;
