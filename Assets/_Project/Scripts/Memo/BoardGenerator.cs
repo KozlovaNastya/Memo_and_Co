@@ -1,6 +1,7 @@
-using UnityEngine;
+using MemoAndCo.UI;
 using MemoAndCo.Utils;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace MemoAndCo.Memo
 {
@@ -8,14 +9,12 @@ namespace MemoAndCo.Memo
     {
         [SerializeField] private Card cardPrefab;
         [SerializeField] private Transform boardParent;
+        [SerializeField] private BoardUI boardUI;
 
         public List<Card> GenerateBoard(int rows, int columns)
         {
-            if((rows *  columns) % 2 != 0)
-            {
-                Debug.LogError("rows * columns must be /2");
-                return null;
-            }
+            if (boardUI != null)
+                boardUI.SetupGrid(columns);
             int pairCount = rows * columns / 2;
             int[] pairIds = new int[pairCount * 2];
             for (int i = 0; i < pairIds.Length; i++)
