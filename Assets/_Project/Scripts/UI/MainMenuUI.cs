@@ -1,7 +1,7 @@
+using MemoAndCo.Data;
+using MemoAndCo.Utils;
 using UnityEngine;
 using UnityEngine.UI;
-using MemoAndCo.Core;
-using MemoAndCo.Data;
 
 namespace MemoAndCo.UI
 {
@@ -28,7 +28,7 @@ namespace MemoAndCo.UI
 
         private void Start()
         {
-            if(startGamePanel != null) startGamePanel.SetActive(false);
+            if (startGamePanel != null) startGamePanel.SetActive(false);
             if (settingsPanel != null) settingsPanel.SetActive(false);
 
             if (startGameButton1 != null) startGameButton1.onClick.AddListener(ShowStartPanel);
@@ -45,7 +45,7 @@ namespace MemoAndCo.UI
 
         private void OnDestroy()
         {
-            if (startGameButton1 != null) startGameButton1.onClick.RemoveListener(OnStartClicked);
+            if (startGameButton1 != null) startGameButton1.onClick.RemoveListener(ShowStartPanel);
             if (startGameButton2 != null) startGameButton2.onClick.RemoveListener(OnStartClicked);
         }
 
@@ -53,19 +53,16 @@ namespace MemoAndCo.UI
         {
             gameConfig.rows = rows;
             gameConfig.columns = columns;
-            Debug.Log($"Размер поля: {columns}x{rows}");
         }
 
         private void SetPlayerCount(int count)
         {
             gameConfig.playerCount = count;
-            Debug.Log($"Количество игроков: {count}");
         }
 
         private void OnStartClicked()
         {
-            if (SceneLoader.Instance == null) return;
-            SceneLoader.Instance.LoadGameplay();
+            Events.TriggerStartGameRequested();
         }
 
         public void ShowStartPanel()
@@ -74,7 +71,7 @@ namespace MemoAndCo.UI
                 startGamePanel.SetActive(!startGamePanel.activeSelf);
         }
 
-        public void showSettingsPanel()
+        public void ShowSettingsPanel()
         {
             if (settingsPanel != null)
                 settingsPanel.SetActive(!settingsPanel.activeSelf);

@@ -1,3 +1,4 @@
+using MemoAndCo.Utils;
 using UnityEngine;
 
 namespace MemoAndCo.Core
@@ -16,7 +17,12 @@ namespace MemoAndCo.Core
             }
             Instance = this;
             DontDestroyOnLoad(gameObject);
+
+            Events.OnStartGameRequested += HandleStartGameRequested;
+            Events.OnReturnToMainMenuRequested += HandleReturnToMainMenuRequested;
+            Events.OnRestartRequested += HandleRestartRequested;
         }
+
         private void Start()
         {
             ChangeState(GameState.Bootstrap);
@@ -27,16 +33,38 @@ namespace MemoAndCo.Core
             }
             GoToMainMenu();
         }
+
         public void GoToMainMenu()
         {
             ChangeState(GameState.MainMenu);
+            Events.ClearAll();
             SceneLoader.Instance.LoadMainMenu();
         }
+
         public void GoToGamePlay()
         {
             ChangeState(GameState.Gameplay);
+            Events.ClearAll();
             SceneLoader.Instance.LoadGameplay();
         }
+
+        private void HandleStartGameRequested()
+        {
+            GoToGamePlay();
+        }
+
+        private void HandleReturnToMainMenuRequested()
+        {
+            GoToMainMenu();
+        }
+
+        private void HandleRestartRequested()
+        {
+            ChangeState(GameState.Gameplay);
+            Events.ClearAll();
+            SceneLoader.Instance.LoadGameplay();
+        }
+
         private void ChangeState(GameState newState)
         {
             if (CurrentState == newState) return;
